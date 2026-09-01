@@ -13,6 +13,8 @@
   <meta property="og:title" content="Md. Tanvirul Islam Tasin — AI &amp; Machine Learning Engineer">
   <meta property="og:description" content="Machine learning, NLP, and neural network architectures written from the mathematics up. CSE undergraduate at United International University, Dhaka.">
   <meta property="og:url" content="https://tanvir-tasin.github.io/">
+  <meta property="og:image" content="https://tanvir-tasin.github.io/images/profile.jpg">
+  <meta property="og:image:alt" content="Md. Tanvirul Islam Tasin">
   <meta name="twitter:card" content="summary_large_image">
 
   <link rel="canonical" href="https://tanvir-tasin.github.io/">
@@ -67,6 +69,14 @@
       <div class="hero-inner">
         <div class="hero-content">
           <p class="eyebrow eyebrow--hero">Dhaka, Bangladesh &nbsp;·&nbsp; CSE at UIU</p>
+
+          <!-- Portrait slot. If images/profile.jpg is absent, site.js swaps in
+               the monogram so a missing file never shows a broken image. -->
+          <figure class="portrait" data-slot>
+            <img src="images/profile.jpg" alt="Md. Tanvirul Islam Tasin" width="592" height="740" fetchpriority="high">
+            <span class="portrait__monogram" aria-hidden="true">TT</span>
+          </figure>
+
           <h1>Neural networks,<br>from the math up<span class="dot">.</span></h1>
           <p class="hero-lede">
             I'm Tanvirul — a Computer Science and Engineering undergraduate building
@@ -389,6 +399,99 @@
             </ul>
           </div>
         </div>
+
+        <!-- Achievement photo slots. Drop files into images/achievements/ and
+             they appear; until then each frame shows the caret placeholder and
+             site.js leaves the button disabled so the lightbox can't open empty. -->
+        <div class="gallery-block" data-reveal style="--i:4">
+          <h3 class="minor-head">Gallery</h3>
+
+          <ul class="gallery">
+            <li>
+              <button class="shot__btn" type="button">
+                <span class="shot__frame" data-slot>
+                  <img src="images/achievements/code-samurai.jpg" alt="Code Samurai Inter-University Hackathon at Dhaka University" loading="lazy">
+                  <span class="shot__mark" aria-hidden="true">^</span>
+                </span>
+                <span class="shot__caption">
+                  <span class="rank">Finalist</span>
+                  <span class="shot__title">Code Samurai Inter-University Hackathon</span>
+                  <span class="shot__sub">Dhaka University, 2024</span>
+                </span>
+              </button>
+            </li>
+
+            <li>
+              <button class="shot__btn" type="button">
+                <span class="shot__frame" data-slot>
+                  <img src="images/achievements/gemma-hackathon.jpg" alt="GemmaHackathon prize ceremony at United International University" loading="lazy">
+                  <span class="shot__mark" aria-hidden="true">^</span>
+                </span>
+                <span class="shot__caption">
+                  <span class="rank">2nd Runner Up</span>
+                  <span class="shot__title">GemmaHackathon</span>
+                  <span class="shot__sub">United International University</span>
+                </span>
+              </button>
+            </li>
+
+            <li>
+              <button class="shot__btn" type="button">
+                <span class="shot__frame" data-slot>
+                  <img src="images/achievements/lead-academy.jpg" alt="Lead Academy Presentation Contest" loading="lazy">
+                  <span class="shot__mark" aria-hidden="true">^</span>
+                </span>
+                <span class="shot__caption">
+                  <span class="rank">1st Runner Up</span>
+                  <span class="shot__title">Lead Academy Presentation Contest</span>
+                  <span class="shot__sub">Public speaking and presentation</span>
+                </span>
+              </button>
+            </li>
+
+            <li>
+              <button class="shot__btn" type="button">
+                <span class="shot__frame" data-slot>
+                  <img src="images/achievements/photography-contest.jpg" alt="Winning entry from the Life at UIU-2024 photography contest" loading="lazy">
+                  <span class="shot__mark" aria-hidden="true">^</span>
+                </span>
+                <span class="shot__caption">
+                  <span class="rank">Winner</span>
+                  <span class="shot__title">“Life at UIU-2024” Photography Contest</span>
+                  <span class="shot__sub">United International University</span>
+                </span>
+              </button>
+            </li>
+
+            <li>
+              <button class="shot__btn" type="button">
+                <span class="shot__frame" data-slot>
+                  <img src="images/achievements/project-show.jpg" alt="Agribot on display at the UIU Project Show" loading="lazy">
+                  <span class="shot__mark" aria-hidden="true">^</span>
+                </span>
+                <span class="shot__caption">
+                  <span class="rank">Top 10</span>
+                  <span class="shot__title">UIU Project Show — Agribot</span>
+                  <span class="shot__sub">Raspberry Pi 5 crop disease detection</span>
+                </span>
+              </button>
+            </li>
+
+            <li>
+              <button class="shot__btn" type="button">
+                <span class="shot__frame" data-slot>
+                  <img src="images/achievements/model-un.jpg" alt="Intra-University Model United Nations delegation" loading="lazy">
+                  <span class="shot__mark" aria-hidden="true">^</span>
+                </span>
+                <span class="shot__caption">
+                  <span class="rank">Delegate</span>
+                  <span class="shot__title">Intra-University Model United Nations</span>
+                  <span class="shot__sub">Representing the Kingdom of Saudi Arabia</span>
+                </span>
+              </button>
+            </li>
+          </ul>
+        </div>
       </div>
     </section>
 
@@ -438,6 +541,38 @@
     </section>
 
   </main>
+
+  <!-- Lightbox for the achievement gallery. Driven by site.js. -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Achievement photo" aria-hidden="true">
+    <button class="lightbox__scrim" id="lightbox-scrim" type="button" tabindex="-1" aria-label="Close photo"></button>
+
+    <div class="lightbox__panel">
+      <div class="lightbox__bar">
+        <span class="lightbox__count mono" id="lightbox-count"></span>
+        <button class="lightbox__close" id="lightbox-close" type="button" aria-label="Close photo">
+          <span aria-hidden="true">Close ×</span>
+        </button>
+      </div>
+
+      <figure class="lightbox__figure">
+        <img id="lightbox-img" alt="">
+        <figcaption class="lightbox__caption">
+          <span class="rank" id="lightbox-rank"></span>
+          <span class="lightbox__title" id="lightbox-title"></span>
+          <span class="lightbox__sub" id="lightbox-sub"></span>
+        </figcaption>
+      </figure>
+
+      <div class="lightbox__nav">
+        <button class="lightbox__step" id="lightbox-prev" type="button" aria-label="Previous photo">
+          <span aria-hidden="true">←</span> Prev
+        </button>
+        <button class="lightbox__step" id="lightbox-next" type="button" aria-label="Next photo">
+          Next <span aria-hidden="true">→</span>
+        </button>
+      </div>
+    </div>
+  </div>
 
   <footer class="footer">
     <div class="container footer__inner">

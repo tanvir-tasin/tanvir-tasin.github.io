@@ -168,6 +168,146 @@
     revealables.forEach(function (el) { observer.observe(el); });
   }
 
+  /* ---------- Image slots ----------
+     Every [data-slot] frame holds an image that may not have been added to the
+     repository yet, so the placeholder is the resting state and a slot only
+     reveals itself once its file has actually loaded. Waiting on `error`
+     instead would never fire for the lazy gallery images below the fold —
+     the browser never attempts a load it hasn't scrolled near. */
+
+  var slots = document.querySelectorAll('[data-slot]');
+
+  function fillSlot(frame) {
+    frame.classList.add('is-loaded');
+
+    // A gallery tile is only worth enlarging once there is something in it
+    var btn = frame.closest('.shot__btn');
+    if (btn) btn.disabled = false;
+  }
+
+  slots.forEach(function (frame) {
+    var img = frame.querySelector('img');
+    if (!img) return;
+
+    var btn = frame.closest('.shot__btn');
+    if (btn) btn.disabled = true;
+
+    // complete is true for a cached hit and for a failure alike; only a
+    // successful decode reports an intrinsic width
+    if (img.complete) {
+      if (img.naturalWidth) fillSlot(frame);
+    } else {
+      img.addEventListener('load', function () { fillSlot(frame); });
+    }
+  });
+
+  /* ---------- Gallery lightbox ---------- */
+
+  var lightbox = document.getElementById('lightbox');
+  var shots = Array.prototype.slice.call(document.querySelectorAll('.shot__btn'));
+
+  if (lightbox && shots.length) {
+    var lbImg = document.getElementById('lightbox-img');
+    var lbRank = document.getElementById('lightbox-rank');
+    var lbTitle = document.getElementById('lightbox-title');
+    var lbSub = document.getElementById('lightbox-sub');
+    var lbCount = document.getElementById('lightbox-count');
+    var lbClose = document.getElementById('lightbox-close');
+    var lbScrim = document.getElementById('lightbox-scrim');
+    var lbPrev = document.getElementById('lightbox-prev');
+    var lbNext = document.getElementById('lightbox-next');
+
+    var index = 0;
+    var lastFocus = null;
+
+    // Recomputed on open: slots that never loaded are not worth stepping through
+    function filled() {
+      return shots.filter(function (btn) { return !btn.disabled; });
+    }
+
+    function text(btn, selector) {
+      var el = btn.querySelector(selector);
+      return el ? el.textContent.trim() : '';
+    }
+
+    function show(i) {
+      var list = filled();
+      if (!list.length) return;
+
+      index = (i + list.length) % list.length;
+
+      var btn = list[index];
+      var img = btn.querySelector('img');
+
+      // data-full lets a tile carry a print-resolution copy behind its thumbnail
+      lbImg.src = btn.dataset.full || img.currentSrc || img.src;
+      lbImg.alt = img.alt;
+      lbRank.textContent = text(btn, '.rank');
+      lbTitle.textContent = text(btn, '.shot__title');
+      lbSub.textContent = text(btn, '.shot__sub');
+      lbCount.textContent = index + 1 + ' / ' + list.length;
+      lightbox.classList.toggle('is-single', list.length < 2);
+    }
+
+    function openLightbox(btn) {
+      var list = filled();
+      var at = list.indexOf(btn);
+      if (at < 0) return;
+
+      lastFocus = document.activeElement;
+      show(at);
+      lightbox.classList.add('is-open');
+      lightbox.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+
+      // Reading a layout property flushes the class change, so the panel counts
+      // as visible by the time focus() checks — otherwise focus is refused and
+      // keyboard users are left behind the scrim
+      void lightbox.offsetWidth;
+      lbClose.focus();
+    }
+
+    function closeLightbox() {
+      lightbox.classList.remove('is-open');
+      lightbox.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+      if (lastFocus) lastFocus.focus();
+      lastFocus = null;
+    }
+
+    // Nothing behind the scrim is inert, so keep Tab inside the dialog
+    function trapTab(e) {
+      var stops = [lbClose, lbPrev, lbNext].filter(function (el) {
+        return el.offsetParent !== null;
+      });
+      if (!stops.length) return;
+
+      var edge = stops[e.shiftKey ? 0 : stops.length - 1];
+      if (document.activeElement === edge || !lightbox.contains(document.activeElement)) {
+        e.preventDefault();
+        stops[e.shiftKey ? stops.length - 1 : 0].focus();
+      }
+    }
+
+    shots.forEach(function (btn) {
+      btn.addEventListener('click', function () { openLightbox(btn); });
+    });
+
+    lbClose.addEventListener('click', closeLightbox);
+    lbScrim.addEventListener('click', closeLightbox);
+    lbPrev.addEventListener('click', function () { show(index - 1); });
+    lbNext.addEventListener('click', function () { show(index + 1); });
+
+    document.addEventListener('keydown', function (e) {
+      if (!lightbox.classList.contains('is-open')) return;
+
+      if (e.key === 'Escape') closeLightbox();
+      else if (e.key === 'ArrowLeft') show(index - 1);
+      else if (e.key === 'ArrowRight') show(index + 1);
+      else if (e.key === 'Tab') trapTab(e);
+    });
+  }
+
   /* ---------- Hero entrance ---------- */
 
   if (!reduceMotion) {

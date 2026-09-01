@@ -499,6 +499,64 @@ a { color: inherit; }
 
 .hero-content { max-width: 54rem; }
 
+/* ---------- Hero portrait ---------- */
+
+.portrait {
+  position: relative;
+  width: clamp(94px, 12vw, 138px);
+  aspect-ratio: 4 / 5;
+  margin: 0 0 2.25rem;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  background: rgba(8, 7, 15, 0.28);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 18px 48px rgba(8, 7, 15, 0.42);
+}
+
+/* The gradient hairline the project cards use, reappearing on the frame's floor */
+.portrait::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, var(--crimson), var(--magenta), var(--indigo));
+}
+
+.portrait img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* Faces sit above centre in a 4:5 crop — retune this if yours is framed
+     differently: .portrait { --portrait-focus: 45%; } */
+  object-fit: cover;
+  object-position: center var(--portrait-focus, 32%);
+  opacity: 0;
+  transition: opacity 0.5s var(--ease);
+}
+
+/* The monogram is the resting state and the photo fades over it once it
+   loads, so a file that isn't in the repository yet reads as a deliberate
+   mark instead of flashing a broken image */
+.portrait__monogram {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--display);
+  font-variation-settings: 'wdth' 118;
+  font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.portrait.is-loaded img { opacity: 1; }
+.portrait.is-loaded .portrait__monogram { display: none; }
+
 .eyebrow--hero { color: rgba(255, 255, 255, 0.72); }
 .eyebrow--hero::before { background: #fff; }
 
@@ -932,6 +990,243 @@ a { color: inherit; }
 
 .text-link:hover .text-link__arrow { transform: translateX(4px); }
 
+/* ---------- Achievement gallery ---------- */
+
+.gallery-block { margin-top: 4.5rem; }
+
+.gallery {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+}
+
+@media (min-width: 560px) {
+  .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (min-width: 900px) {
+  .gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* The card is the button, so the whole tile is one hit target */
+.shot__btn {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: var(--ink);
+  border: 1px solid var(--hair-soft);
+  cursor: pointer;
+  transition: border-color 0.35s var(--ease), background 0.35s var(--ease), transform 0.35s var(--ease);
+}
+
+.shot__btn:hover:not(:disabled) {
+  background: var(--ink-raised);
+  border-color: var(--hair);
+  transform: translateY(-3px);
+}
+
+/* An empty slot is still a legitimate card — it just isn't interactive */
+.shot__btn:disabled { cursor: default; }
+
+.shot__frame {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--void);
+  border-bottom: 1px solid var(--hair-soft);
+}
+
+.shot__frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Kept transparent rather than display:none until the file is confirmed: a
+     box-less image would never satisfy loading="lazy", so it would never load */
+  opacity: 0;
+  transition: opacity 0.5s var(--ease), transform 0.5s var(--ease);
+}
+
+.shot__btn:hover:not(:disabled) .shot__frame img { transform: scale(1.04); }
+
+/* Placeholder: the logo caret over a wash of the hero gradient */
+.shot__mark {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--display);
+  font-size: 2.5rem;
+  font-weight: 800;
+  line-height: 0;
+  color: rgba(227, 24, 55, 0.55);
+  background:
+    radial-gradient(90% 120% at 20% 0%, rgba(124, 26, 142, 0.22) 0%, transparent 62%),
+    radial-gradient(80% 110% at 90% 100%, rgba(227, 24, 55, 0.14) 0%, transparent 65%);
+}
+
+.shot__frame.is-loaded img { opacity: 1; }
+.shot__frame.is-loaded .shot__mark { display: none; }
+
+.shot__caption {
+  display: block;
+  padding: 1.25rem 1.5rem 1.4rem;
+}
+
+/* .rank is shared with the awards ledger; the gallery stacks it instead */
+.shot__caption .rank {
+  display: block;
+  padding-top: 0;
+  margin-bottom: 0.5rem;
+}
+
+.shot__title {
+  display: block;
+  font-weight: 600;
+  font-size: 1rem;
+  line-height: 1.4;
+  color: var(--paper);
+}
+
+.shot__sub {
+  display: block;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--mist);
+  margin-top: 0.25rem;
+}
+
+/* ---------- Lightbox ---------- */
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--gutter);
+  opacity: 0;
+  visibility: hidden;
+  /* Visibility flips the instant it opens — a transition on the way in would
+     leave the panel unfocusable for a frame — but waits out the fade on close */
+  transition: opacity 0.3s var(--ease), visibility 0s linear 0.3s;
+}
+
+.lightbox.is-open {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.3s var(--ease), visibility 0s;
+}
+
+.lightbox__scrim {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  background: rgba(8, 7, 15, 0.93);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border: 0;
+  cursor: pointer;
+}
+
+.lightbox__panel {
+  position: relative;
+  width: 100%;
+  max-width: 62rem;
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.lightbox__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.lightbox__count { color: var(--whisper); }
+
+.lightbox__close,
+.lightbox__step {
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--paper);
+  background: none;
+  border: 1px solid var(--hair);
+  padding: 0.65em 1.1em;
+  cursor: pointer;
+  transition: background 0.25s var(--ease), border-color 0.25s var(--ease);
+}
+
+.lightbox__close:hover,
+.lightbox__step:hover {
+  background: var(--crimson);
+  border-color: var(--crimson);
+}
+
+.lightbox__figure {
+  margin: 0;
+  min-height: 0;
+  border: 1px solid var(--hair);
+  background: var(--ink);
+}
+
+.lightbox__figure img {
+  display: block;
+  width: 100%;
+  max-height: 66vh;
+  object-fit: contain;
+  background: var(--void);
+}
+
+.lightbox__caption {
+  padding: 1.25rem 1.5rem;
+  border-top: 1px solid var(--hair-soft);
+}
+
+.lightbox__caption .rank {
+  display: block;
+  padding-top: 0;
+  margin-bottom: 0.45rem;
+}
+
+.lightbox__title {
+  display: block;
+  font-weight: 600;
+  font-size: 1.0625rem;
+  line-height: 1.4;
+  color: var(--paper);
+}
+
+.lightbox__sub {
+  display: block;
+  font-size: 0.9375rem;
+  color: var(--mist);
+  margin-top: 0.2rem;
+}
+
+.lightbox__nav {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: space-between;
+}
+
+/* Collapsed by site.js when there is only one photo to look at */
+.lightbox.is-single .lightbox__nav { display: none; }
+
 /* ---------- Contact ---------- */
 
 .section .contact-head {
@@ -1099,6 +1394,11 @@ a { color: inherit; }
   }
 
   .project { padding: 1.5rem; }
+
+  .gallery-block { margin-top: 3rem; }
+
+  /* The caption needs its share of a short viewport, so cap the image lower */
+  .lightbox__figure img { max-height: 52vh; }
 }
 
 /* =============================================================
