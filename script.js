@@ -18,13 +18,14 @@ container.appendChild(renderer.domElement);
 const particleCount = 1500; // Total number of light streaks
 const geometry = new THREE.BufferGeometry();
 
-// We need 2 vertices per line (start and end) -> x, y, z
-const positions = new Float32Array(particleCount * 2 * 3);
-const speeds = new Float32Array(particleCount * 2);
-const lengths = new Float32Array(particleCount * 2);
-const opacities = new Float32Array(particleCount * 2);
-const vertexTypes = new Float32Array(particleCount * 2); // 0 = trail top, 1 = solid bottom
-const tints = new Float32Array(particleCount * 2);       // 0 = white, 1 = warm crimson
+const count = particleCount * 2; // One straight segment per drop
+const positions = new Float32Array(count * 3);
+const speeds = new Float32Array(count);
+const lengths = new Float32Array(count);
+const opacities = new Float32Array(count);
+const vertexTypes = new Float32Array(count);
+const tints = new Float32Array(count);
+const tips = [];
 
 const spreadX = 400; // How wide the effect spans
 const spreadY = 300; // How tall the looping area is
@@ -35,35 +36,27 @@ for (let i = 0; i < particleCount; i++) {
     const y = Math.random() * spreadY;
     const z = (Math.random() - 0.5) * spreadZ;
 
-    const speed = Math.random() * 50 + 30; // Animation speed
-    const length = Math.random() * 40 + 10; // Length of the trail
+    // Foreground drops fall faster and leave longer trails.
+    const depth = z / spreadZ + 0.5;
+    const speed = 30 + 27 * depth + Math.random() * 23;
+    const length = 10 + 17 * depth + Math.random() * 23;
     const opacity = Math.random() * 0.3 + 0.1; // Base brightness
 
     // A minority of streaks carry the crimson accent, so it reads as
     // an occasional ember rather than a second color layer
     const tint = Math.random() < 0.18 ? Math.random() * 0.55 + 0.45 : 0.0;
 
-    const index = i * 2;
-
-    // Top Vertex (The fading trail)
-    positions[index * 3] = x;
-    positions[index * 3 + 1] = y;
-    positions[index * 3 + 2] = z;
-    speeds[index] = speed;
-    lengths[index] = length;
-    opacities[index] = opacity;
-    vertexTypes[index] = 0.0;
-    tints[index] = tint;
-
-    // Bottom Vertex (The bright leading edge)
-    positions[(index + 1) * 3] = x;
-    positions[(index + 1) * 3 + 1] = y;
-    positions[(index + 1) * 3 + 2] = z;
-    speeds[index + 1] = speed;
-    lengths[index + 1] = length;
-    opacities[index + 1] = opacity;
-    vertexTypes[index + 1] = 1.0;
-    tints[index + 1] = tint;
+    const start = i * 2;
+    for (let j = 0; j < 2; j++) {
+        const k = start + j;
+        positions.set([x, y, z], k * 3);
+        speeds[k] = speed;
+        lengths[k] = length;
+        opacities[k] = opacity;
+        vertexTypes[k] = j;
+        tints[k] = tint;
+    }
+    tips.push(start + 1);
 }
 
 // Bind data to the geometry
@@ -77,12 +70,14 @@ geometry.setAttribute('aTint', new THREE.BufferAttribute(tints, 1));
 // 3. Custom GLSL Shaders
 const material = new THREE.ShaderMaterial({
     uniforms: {
+        uPixelRatio: { value: renderer.getPixelRatio() },
         uTime: { value: 0.0 },
         uHeight: { value: spreadY },
         uDepth: { value: spreadZ },
         uFade: { value: 1.0 } // Dims the field as the hero scrolls away
     },
     vertexShader: `
+        uniform float uPixelRatio;
         uniform float uTime;
         uniform float uHeight;
         uniform float uDepth;
@@ -113,18 +108,16 @@ const material = new THREE.ShaderMaterial({
             float t = yOffset / uHeight;
             float edge = smoothstep(0.0, 0.12, t) * (1.0 - smoothstep(0.88, 1.0, t));
 
-            // Apply length to the top vertex to stretch the line
-            if (aVertexType == 0.0) {
-                currentY += aLength;
-                vAlpha = 0.0; // Completely transparent at the tail
-            } else {
-                vAlpha = aOpacity * depthGain * edge; // Solid at the leading edge
-            }
+            currentY += aLength * (1.0 - aVertexType);
+            vec3 point = vec3(position.x, currentY, position.z);
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(point, 1.0);
 
+            float shimmer = 0.95 + 0.12 * sin(2.2 * uTime + position.x);
+            vAlpha = aOpacity * depthGain * edge * shimmer * aVertexType;
             vTint = aTint;
-
-            vec3 newPosition = vec3(position.x, currentY, position.z);
-            gl_Position = projectionMatrix * modelViewMatrix * vec4(newPosition, 1.0);
+            #ifdef DROP_GLOW
+                gl_PointSize = uPixelRatio * mix(3.0, 10.0, depth * depth);
+            #endif
         }
     `,
     fragmentShader: `
@@ -137,8 +130,13 @@ const material = new THREE.ShaderMaterial({
             // Most streaks stay pure white; the tinted minority warms toward crimson
             vec3 color = mix(vec3(1.0), vec3(1.0, 0.42, 0.52), vTint);
 
-            // Render the line color with the interpolated alpha gradient
-            gl_FragColor = vec4(color, vAlpha * uFade);
+            float alpha = vAlpha * uFade;
+            #ifdef DROP_GLOW
+                vec2 uv = gl_PointCoord * 2.0 - 1.0;
+                float r2 = dot(uv, uv);
+                alpha *= 1.5 * exp(-32.0 * r2) + 0.36 * exp(-4.5 * r2);
+            #endif
+            gl_FragColor = vec4(color, alpha);
         }
     `,
     transparent: true,
@@ -149,6 +147,18 @@ const material = new THREE.ShaderMaterial({
 // Create the line segments and add to scene
 const lines = new THREE.LineSegments(geometry, material);
 scene.add(lines);
+
+// Draw a soft halo only at the leading vertex of each streak. Share the
+// position buffers and clock so the lights stay attached during parallax.
+const heads = new THREE.BufferGeometry();
+for (const [name, attribute] of Object.entries(geometry.attributes)) {
+    heads.setAttribute(name, attribute);
+}
+heads.setIndex(tips);
+const glow = material.clone();
+glow.uniforms = material.uniforms;
+glow.defines = { DROP_GLOW: 1 };
+lines.add(new THREE.Points(heads, glow));
 
 // 4. Animation Loop
 const clock = new THREE.Clock();
@@ -170,13 +180,12 @@ function render() {
     // Pass the elapsed time to the GPU shader
     material.uniforms.uTime.value = elapsed;
 
-    // Ease the pointer, then tilt the field toward it
-    pointer.x += (pointer.tx - pointer.x) * 0.045;
-    pointer.y += (pointer.ty - pointer.y) * 0.045;
-
-    // Subtle slow rotation for depth, offset by the pointer tilt
-    lines.rotation.y = Math.sin(elapsed * 0.1) * 0.05 + pointer.x * 0.08;
-    lines.rotation.x = pointer.y * 0.04;
+    // Tilt the entire rain layer, easing back to vertical on pointer exit.
+    const ease = 1 - Math.exp(-5 * delta);
+    pointer.x += (pointer.tx - pointer.x) * ease;
+    pointer.y += (pointer.ty - pointer.y) * ease;
+    lines.rotation.z = pointer.x * 0.12;
+    lines.rotation.x = pointer.y * 0.045;
 
     // Dim the field as the hero leaves the viewport
     const heroHeight = container.clientHeight || 1;
@@ -229,7 +238,13 @@ if (prefersReducedMotion) {
     });
 
     // Pointer parallax — normalized to -1..1 across the viewport
+    function release() {
+        pointer.tx = pointer.ty = 0;
+    }
+    document.documentElement.addEventListener('pointerleave', release);
+    window.addEventListener('blur', release);
     window.addEventListener('pointermove', (e) => {
+        if (e.pointerType === 'touch') return;
         pointer.tx = (e.clientX / window.innerWidth) * 2 - 1;
         pointer.ty = (e.clientY / window.innerHeight) * 2 - 1;
     }, { passive: true });

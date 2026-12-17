@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 380">
+<defs>
+ <radialGradient id="wash"><stop stop-color="#58dcc2" stop-opacity=".39"/><stop offset="1" stop-color="#58dcc2" stop-opacity="0"/></radialGradient>
+ <linearGradient id="metal" x2=".4" y2="1"><stop stop-color="white"/><stop offset="1" stop-color="#58dcc2"/></linearGradient>
+</defs>
+<rect width="640" height="380" fill="#100e20"/>
+<ellipse cx="320" cy="190" rx="370" ry="300" fill="url(#wash)"/>
+<g transform="translate(320 190) rotate(22) translate(-320 -190)" fill="none" stroke="#58dcc2" opacity=".35"><path d="M-40 60 Q140 300 300 190 T680 110"/><path d="M-40 70 Q140 304 300 185 T680 122"/><path d="M-40 80 Q140 308 300 180 T680 134"/><path d="M-40 90 Q140 312 300 175 T680 146"/><path d="M-40 100 Q140 316 300 170 T680 158"/><path d="M-40 110 Q140 320 300 165 T680 170"/><path d="M-40 120 Q140 324 300 160 T680 182"/><path d="M-40 130 Q140 328 300 155 T680 194"/><path d="M-40 140 Q140 332 300 150 T680 206"/><path d="M-40 150 Q140 336 300 145 T680 218"/><path d="M-40 160 Q140 340 300 140 T680 230"/><path d="M-40 170 Q140 344 300 135 T680 242"/><path d="M-40 180 Q140 348 300 130 T680 254"/><path d="M-40 190 Q140 352 300 125 T680 266"/><path d="M-40 200 Q140 356 300 120 T680 278"/><path d="M-40 210 Q140 360 300 115 T680 290"/><path d="M-40 220 Q140 364 300 110 T680 302"/><path d="M-40 230 Q140 368 300 105 T680 314"/><path d="M-40 240 Q140 372 300 100 T680 326"/><path d="M-40 250 Q140 376 300 95 T680 338"/><path d="M-40 260 Q140 380 300 90 T680 350"/><path d="M-40 270 Q140 384 300 85 T680 362"/><path d="M-40 280 Q140 388 300 80 T680 374"/><path d="M-40 290 Q140 392 300 75 T680 386"/><path d="M-40 300 Q140 396 300 70 T680 398"/><path d="M-40 310 Q140 400 300 65 T680 410"/><path d="M-40 320 Q140 404 300 60 T680 422"/><path d="M-40 330 Q140 408 300 55 T680 434"/><path d="M-40 340 Q140 412 300 50 T680 446"/><path d="M-40 350 Q140 416 300 45 T680 458"/><path d="M-40 360 Q140 420 300 40 T680 470"/><path d="M-40 370 Q140 424 300 35 T680 482"/></g>
+<g transform="translate(320 190)" stroke="#58dcc2">
+<circle r="134" fill="#100e20" fill-opacity=".7"/>
+<circle r="120" fill="none" stroke-dasharray="2 9" stroke-width="3"/>
+<g fill="none" stroke="url(#metal)" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"><path d="M-47 47 Q-112 -55 68 -72 Q88 89 -47 47 L-76 77 M-47 47 L32 -35 M-18 16 V-15 M-6 4H26"/></g>
+</g></svg>
