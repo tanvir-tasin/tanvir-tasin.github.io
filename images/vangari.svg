@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 300" fill="none" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+<linearGradient id="paper" x2=".3" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#dcd3ff"/></linearGradient>
+<linearGradient id="ink" x2=".9" y2="1"><stop stop-color="#5d3990"/><stop offset="1" stop-color="#181333"/></linearGradient>
+</defs>
+<g transform="rotate(11 227 151)">
+<rect x="155" y="23" width="144" height="254" rx="22" fill="url(#ink)" stroke="#e7d5ff" stroke-width="3"/>
+<path d="M213 38H241M212 263H242" stroke="#fff" stroke-width="4"/>
+<rect x="169" y="55" width="116" height="80" rx="9" fill="url(#paper)"/>
+<path d="M169 118L205 81 232 104 257 72 285 97" stroke="#af8ed6" stroke-width="5"/>
+<circle cx="232" cy="104" r="9" fill="#e31837"/>
+<path d="M175 158H255 M175 176H226 M175 194H239" stroke="#dfcaff" stroke-width="7"/>
+<rect x="170" y="217" width="114" height="24" rx="12" fill="#e31837"/>
+</g>
+<g transform="translate(65 136) rotate(-8)">
+<rect width="123" height="101" rx="14" fill="url(#paper)"/>
+<path d="M26 60V35H74V60H26 M74 42H89L100 54V60H74Z" stroke="#421d74" stroke-width="5"/>
+<circle cx="43" cy="65" r="8" fill="#421d74"/><circle cx="86" cy="65" r="8" fill="#421d74"/>
+</g>
+</svg>

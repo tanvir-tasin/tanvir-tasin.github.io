@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ML Playground · Tanvirul Tasin</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%2308070f'/><path d='M3 4H29V11H20V28H12V11H3Z' fill='%23e31837'/></svg>">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&amp;family=Azeret+Mono:wght@400..600&amp;family=Hanken+Grotesk:wght@400..700&amp;display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="../style.css?v=playground-1">
+  <link rel="stylesheet" href="lab.css?v=lab-2">
+  <script defer src="lab.js?v=lab-2"></script>
+</head>
+<body>
+  <div class="wrap">
+    <div class="mast">
+      <a class="brand" href="../" aria-label="Tanvirul Tasin home">
+        <svg width="56" height="36" viewBox="0 0 56 36" fill="currentColor" aria-hidden="true">
+          <path d="M4 3H29L25 11H19L14 33H5L10 11H0Z"/>
+          <path d="M32 3H56L52 11H46L41 33H32L37 11H28Z"/>
+        </svg>
+      </a>
+      <a href="../#playground">← Portfolio</a>
+    </div>
+    <main>
+      <div class="intro-lab">
+        <p class="label">Interactive lab &nbsp; / &nbsp; Machine learning</p>
+        <h1>Train a neural network<span>.</span></h1>
+        <p>Draw training points, tune a model and watch it learn to separate two classes.</p>
+      </div>
+      <noscript>Enable JavaScript to run this experiment in your browser.</noscript>
+      <div class="lab">
+        <div class="toolbar">
+          <div class="run-tools">
+            <button id="train">▶ Train</button>
+            <button id="step" title="Train for one epoch">+1 epoch</button>
+            <button id="reset" title="Reset model weights and training history">Reset</button>
+          </div>
+          <label class="pace">Speed
+            <select id="pace" aria-label="Training speed"><option value="1">0.5×</option><option value="2" selected>1×</option><option value="4">2×</option><option value="8">4×</option></select>
+          </label>
+          <div class="epoch-bar">
+            <label for="timeline">Epoch <b id="epoch">0</b></label>
+            <input id="timeline" type="range" min="0" max="0" value="0" disabled aria-label="Review training epoch">
+            <span id="state" role="status">Ready</span>
+          </div>
+        </div>
+
+        <section class="settings">
+          <h2>Experiment</h2>
+          <fieldset>
+            <legend>Dataset</legend>
+            <div class="patterns">
+              <button data-set="rings" aria-pressed="true"><canvas width="150" height="86" aria-hidden="true"></canvas>Rings</button>
+              <button data-set="moons" aria-pressed="false"><canvas width="150" height="86" aria-hidden="true"></canvas>Moons</button>
+              <button data-set="xor" aria-pressed="false"><canvas width="150" height="86" aria-hidden="true"></canvas>XOR</button>
+              <button data-set="line" aria-pressed="false"><canvas width="150" height="86" aria-hidden="true"></canvas>Linear</button>
+            </div>
+          </fieldset>
+          <div class="tuning">
+            <label for="width">Hidden neurons <output id="units" for="width">6</output></label>
+            <input id="width" type="range" min="1" max="12" value="6">
+            <label for="rate">Learning rate <output id="speed" for="rate">0.15</output></label>
+            <input id="rate" type="range" min="0" max="6" value="4">
+            <label for="noise">Noise <output id="level" for="noise">5%</output></label>
+            <input id="noise" type="range" min="0" max="50" step="5" value="5">
+            <label class="activation">Activation
+              <select id="activation"><option value="tanh">Tanh</option><option value="relu">ReLU</option></select>
+            </label>
+          </div>
+          <p class="note">Adjust the learning rate as you train. Changing the data or architecture restarts the model.</p>
+        </section>
+
+        <section class="graph">
+          <div class="heading">
+            <h2>Decision boundary</h2>
+            <div class="segments" role="group" aria-label="Visible samples">
+              <button data-view="train" aria-pressed="true">Train</button>
+              <button data-view="test" aria-pressed="false">Test</button>
+            </div>
+          </div>
+          <div class="plot">
+            <canvas id="map" width="800" height="800" tabindex="0" aria-label="Prediction map. Move the probe with arrow keys and press Enter to add a point in drawing mode." aria-describedby="hint"></canvas>
+          </div>
+          <div class="confidence">
+            <span><i class="pink"></i> Pink <b id="prob-pink"></b></span>
+            <span><b id="prob-purple"></b> Purple <i class="purple"></i></span>
+          </div>
+          <div class="meter"><div id="prob-bar"></div></div>
+          <div class="tools" role="group" aria-label="Map tools">
+            <button data-tool="inspect" aria-pressed="true">Inspect</button>
+            <button data-tool="pink" aria-pressed="false"><i class="pink"></i> Add pink</button>
+            <button data-tool="purple" aria-pressed="false"><i class="purple"></i> Add purple</button>
+            <button id="undo" disabled>Undo</button>
+          </div>
+          <p id="hint" class="note">Point or tap to inspect. The white line marks a 50% prediction.</p>
+        </section>
+
+        <section class="readout">
+          <div class="metrics">
+            <div class="heading"><h2>Performance</h2><button id="pin" disabled>Pin run</button></div>
+            <dl>
+              <div><dt>Test accuracy</dt><dd id="accuracy">—</dd></div>
+              <div><dt>Train loss</dt><dd id="loss">—</dd></div>
+            </dl>
+            <div id="baseline" hidden>
+              <div class="heading"><b id="reference"></b><button id="clear-pin" aria-label="Remove pinned run">×</button></div>
+              <p id="delta"></p>
+            </div>
+            <div class="heading"><h3>Loss history</h3><span id="chart-end"></span></div>
+            <div class="chart-box">
+              <canvas id="chart" width="640" height="204" aria-label="Training and test cross-entropy losses. Select a position to revisit an epoch."></canvas>
+              <span id="chart-marker" hidden></span>
+            </div>
+            <p id="loss-values"></p>
+            <div class="key"><span>Train</span><span>Test</span><span id="pin-key" hidden>Pinned test</span></div>
+          </div>
+          <div class="model">
+            <div class="heading"><h3>Network</h3><span id="shape"></span></div>
+            <canvas id="network" width="540" height="340" aria-label="Two inputs, one hidden layer and one output"></canvas>
+            <p class="note" id="network-note">Select a hidden neuron to inspect its weights and activation.</p>
+            <label class="unit-picker">Inspect <select id="neuron" aria-label="Inspect hidden neuron"></select></label>
+          </div>
+        </section>
+      </div>
+      <div class="guide">
+        <div>
+          <p class="label">Guided experiment</p>
+          <h3>One neuron or six?</h3>
+          <p>One hidden neuron can only draw a straight boundary. Several can enclose the center. Compare them on the current data for 100 epochs each. This replaces the current run and pin.</p>
+          <button id="compare">Compare 1 vs 6 neurons <span aria-hidden="true">→</span></button>
+          <p id="comparison" role="status"></p>
+        </div>
+        <details>
+          <summary>How this works</summary>
+          <p>Each epoch passes through <span id="sample-count">160</span> training points in batches of up to 16. Backpropagation updates the weights. A separate set of 80 points measures accuracy. Both sets are synthetic and repeatable.</p>
+          <p>Lower cross-entropy means the network assigns more probability to correct answers. A falling training loss and rising test loss can signal overfitting.</p>
+          <p>Drag the epoch slider or select a point on the loss chart to review earlier weights. Training from there replaces later epochs. Pin a run to keep its test curve while trying new settings. Changing the dataset or noise clears drawings and the pin.</p>
+          <p>All calculations stay in your browser. Runs are temporary and disappear when you reload.</p>
+        </details>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,16 +1,15 @@
 # Images
 
-Every image on the site is an optional slot. If a file listed here is missing,
-`site.js` flags its frame and CSS shows a designed placeholder instead — the
-page never renders a broken-image icon. So you can add these one at a time.
+SVG illustrations are part of the site. JPG photographs are optional.
+The page shows each illustration until its corresponding photo loads.
 
 ## Profile picture
 
 | File | Used by | Recommended |
 | --- | --- | --- |
-| `profile.jpg` | Hero portrait, and the `og:image` link preview | Portrait crop, 4:5 ratio, ~592 × 740 px |
+| `profile.jpg` | About portrait | Portrait crop, 4:5 ratio, ~592 × 740 px |
 
-Until it exists the frame shows a **TT** monogram.
+The portrait stays hidden until the file loads.
 
 If your face sits noticeably high or low in the crop, retune the focal point in
 `style.css`:
@@ -21,8 +20,8 @@ If your face sits noticeably high or low in the crop, retune the focal point in
 
 ## Achievement pictures
 
-Drop these into `images/achievements/`. Each frame is cropped to **4:3**, so
-landscape shots work best — roughly 1200 × 900 px is plenty.
+Drop these into `images/achievements/`. Each frame is cropped to **32:19**, so
+landscape shots work best — roughly 1280 × 760 px is plenty.
 
 | File | Caption on the card |
 | --- | --- |
@@ -33,22 +32,23 @@ landscape shots work best — roughly 1200 × 900 px is plenty.
 | `project-show.jpg` | Top 10 — UIU Project Show, Agribot |
 | `model-un.jpg` | Delegate — Intra-University Model United Nations |
 
-An empty slot shows the caret mark and its card stays non-clickable. Once the
-file is in place the card opens a full-size lightbox on click.
+Each highlight can be enlarged. Adding a JPG replaces its SVG in the featured
+view, thumbnail and lightbox. The lightbox follows the active category.
 
 ### Adding or renaming a slot
 
-The captions live in `index.html` under the `.gallery` list. Copy one `<li>`
-block, change the `src`, `alt`, `.rank`, `.shot__title`, and `.shot__sub`, and
-that's the whole change — no JavaScript to touch.
+Copy a list item inside `.gallery` in `index.html`. Give it a unique `id`, a
+short thumbnail label in `data-name`, and a `data-category` of `tech`, `speaking`
+or `creative`. Update the image paths, photo alt text and caption. Keep the
+`photo` class on the JPG. If relevant, set the case study button’s `data-project`
+to the matching project ID. Otherwise remove that button.
 
-### Serving a higher-resolution version
-
-To keep the grid light but still open a large image in the lightbox, put a
-`data-full` attribute on the tile's button:
+To open a higher-resolution photo, set `data-full` on that image.
 
 ```html
-<button class="shot__btn" type="button" data-full="images/achievements/code-samurai-full.jpg">
+<img class="photo" src="images/achievements/code-samurai.jpg"
+     data-full="images/achievements/code-samurai-full.jpg"
+     alt="Code Samurai Inter-University Hackathon" loading="lazy">
 ```
 
 ## Keeping the page fast
@@ -57,5 +57,5 @@ GitHub Pages serves these as-is, so resize before committing rather than
 shipping 4 MB camera originals. Aim for under ~300 KB each:
 
 ```bash
-mogrify -resize 1200x900^ -gravity center -extent 1200x900 -quality 82 images/achievements/*.jpg
+mogrify -resize 1280x760^ -gravity center -extent 1280x760 -quality 82 images/achievements/*.jpg
 ```
